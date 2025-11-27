@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Task Analyzer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Smart Task Analyzer</h1>
+        <p class="lead">Prioritize your work — fast, clear, and explainable.</p>
+      </div>
+
+      <div class="controls">
+        <div class="theme-toggle">
+          <label class="theme-switch">
+            <input type="checkbox" id="themeToggle" />
+            <span class="slider"></span>
+          </label>
+          <span id="themeLabel">Dark</span>
+        </div>
+
+        <label class="select-wrap">
+          Strategy
+          <select id="strategy">
+            <option value="smart_balance">Smart Balance</option>
+            <option value="fastest_wins">Fastest Wins</option>
+            <option value="high_impact">High Impact</option>
+            <option value="deadline_driven">Deadline Driven</option>
+          </select>
+        </label>
+
+        <button id="analyze-btn" class="btn primary">Analyze</button>
+        <button id="suggest-btn" class="btn">Suggest</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel input-panel">
+        <h2>Add tasks</h2>
+
+        <form id="task-form" class="form-grid" autocomplete="off">
+          <input id="title" placeholder="Task title (required)" required />
+          <input id="due_date" type="datetime-local" placeholder="Due date (optional)" />
+          <input id="estimated_hours" type="number" min="0" step="0.5" placeholder="Estimated hours" />
+          <input id="importance" type="number" min="1" max="10" placeholder="Importance (1-10)" />
+          <input id="dependencies" placeholder="Dependencies (comma-separated task titles/ids)" />
+          <div class="form-actions">
+            <button id="add-task-btn" class="btn">Add to list</button>
+            <button id="clear-list-btn" class="btn ghost">Clear</button>
+          </div>
+        </form>
+
+        <h3 class="small-heading">Or paste JSON (array)</h3>
+        <textarea id="bulk-input" rows="6" placeholder='[{"title":"Fix login","due_date":"2025-11-30T00:00:00Z","estimated_hours":3,"importance":8,"dependencies":[]} ]'></textarea>
+        <label class="checkbox-inline"><input type="checkbox" id="use-bulk" /> Use bulk JSON</label>
+
+        <div class="task-preview">
+          <h3 class="small-heading">Task queue <span id="task-count" class="muted">0</span></h3>
+          <ul id="task-list" class="task-list"></ul>
+        </div>
+
+        <div class="legend">
+          <h4>What do U / I / E / D mean?</h4>
+          <p><strong>U — Urgency:</strong> How close or overdue a task is (closer → higher).</p>
+          <p><strong>I — Importance:</strong> User-given importance (1–10).</p>
+          <p><strong>E — Effort:</strong> Estimated time; lower effort gives higher quick-win score.</p>
+          <p><strong>D — Dependencies:</strong> Tasks that block many others receive a higher blocker score.</p>
+          <p class="muted small">Scores shown as components are normalized (0–1). Final score is 0–100.</p>
+        </div>
+      </aside>
+
+      <section class="panel results-panel">
+        <div class="results-header">
+          <h2>Prioritized Tasks</h2>
+          <div class="view-controls">
+            <span id="viewModeLabel" class="muted small">View</span>
+            <button id="viewCardsBtn" class="btn ghost">Cards</button>
+            <button id="viewMatrixBtn" class="btn ghost">Eisenhower Matrix</button>
+          </div>
+        </div>
+
+        <div id="summary" class="muted small" style="margin-bottom:8px"></div>
+
+        <!-- Cards view (default) -->
+        <div id="cardsView" class="results-grid" aria-live="polite"></div>
+
+        <!-- Matrix view (hidden initially) -->
+        <div id="matrixView" class="matrix-container" style="display:none;">
+          <div class="matrix-grid">
+            <div class="quadrant" data-q="do-first">
+              <div class="quadrant-header">Do First <span class="q-count" id="q-do-first-count">0</span></div>
+              <div class="q-tasks" id="q-do-first"></div>
+            </div>
+            <div class="quadrant" data-q="schedule">
+              <div class="quadrant-header">Schedule <span class="q-count" id="q-schedule-count">0</span></div>
+              <div class="q-tasks" id="q-schedule"></div>
+            </div>
+            <div class="quadrant" data-q="delegate">
+              <div class="quadrant-header">Delegate <span class="q-count" id="q-delegate-count">0</span></div>
+              <div class="q-tasks" id="q-delegate"></div>
+            </div>
+            <div class="quadrant" data-q="eliminate">
+              <div class="quadrant-header">Eliminate <span class="q-count" id="q-eliminate-count">0</span></div>
+              <div class="q-tasks" id="q-eliminate"></div>
+            </div>
+          </div>
+
+          <div class="matrix-legend muted small" style="margin-top:12px">
+            <strong>Matrix legend:</strong> vertical = Urgency (top = urgent), horizontal = Importance (left = important).
+          </div>
+        </div>
+
+        <div id="no-results" class="muted center">No results yet — add tasks and click Analyze.</div>
+
+        <details class="raw-panel">
+          <summary>Raw response (toggle)</summary>
+          <pre id="raw-response" class="raw mono"></pre>
+        </details>
+      </section>
+    </main>
+
+    <footer class="footer muted">
+      Backend: <code>http://127.0.0.1:8000/api/tasks/</code>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
